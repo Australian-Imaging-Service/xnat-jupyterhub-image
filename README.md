@@ -172,17 +172,23 @@ Kubernetes namespace as JupyterHub. This chart, [andrewl4/xnat-skaffold](https:/
 was used to deploy XNAT when developing this chart. The PV and PVC for the user workspaces are created by the XNAT
 deployment. Be sure the JupyterHub plugin is installed in the XNAT instance.
 
-The chart can be deployed with the following command:
+The chart can be packaged and indexed as follows:
 
 ```shell
-helm repo add bitnami https://charts.bitnami.com/bitnami
-helm repo add jupyterhub https://jupyterhub.github.io/helm-chart
+helm package xnat-jupyterhub-chart/ -d charts/
+helm repo index ./charts --url https://raw.githubusercontent.com/NrgXnat/xnat-jupyterhub-image/main/xnat-jupyterhub-chart/charts
+```
+
+After pushing to github, the chart can be deployed with the following commands:
+
+```shell
+helm repo add xnat-jupyterhub https://raw.githubusercontent.com/NrgXnat/xnat-jupyterhub-image/main/charts
 helm repo update
-helm upgrade --install jupyterhub xnat-jupyterhub-chart/ -n xnat --create-namespace --values xnat-jupyterhub-chart/values.yaml
+helm -n xnat install jupyterhub xnat-jupyterhub/jupyterhub-xnat --values values.yaml
 helm uninstall jupyterhub -n xnat
 ```
 
-You may need to update the `values.yaml` file to align with your deployment and XNAT instance.
+Create a `values.yaml` file that aligns with your deployment and XNAT instance.
 
 After deploying the chart, you will need to configure the JupyterHub plugin preferences in the XNAT UI. You will need to 
 set the JupyterHub API URL to http://proxy-public/jupyterhub/hub/api. Don't forget to set the path translation preferences

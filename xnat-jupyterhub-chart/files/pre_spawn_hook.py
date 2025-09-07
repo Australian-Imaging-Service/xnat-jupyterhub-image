@@ -41,6 +41,7 @@ def pre_spawn_hook(spawner):
 
             if generic_resources:
                 if 'gpu' in generic_resources: generic_resources['nvidia.com/gpu'] = generic_resources.pop('gpu')
+                if 'fuse' in generic_resources: generic_resources['smarter-devices/fuse'] = generic_resources.pop('fuse')
                 spawner.extra_resource_guarantees = generic_resources
                 spawner.extra_resource_limits = generic_resources
 
@@ -61,7 +62,8 @@ def pre_spawn_hook(spawner):
             spawner.environment.update({
                 'NB_UID': os.environ['JH_XNAT_UID'],
                 'NB_GID': os.environ['JH_XNAT_GID'],
-                'NB_USER': f'{spawner.user.name}'
+                'JUPYTERHUB_ROOT_DIR': '/home/jovyan',
+                'XDG_CONFIG_HOME': '/home/jovyan'
             })
 
             # Issue in JupyterHub 4.0 where cookie auth is not persisted from a token in url authenticated request
@@ -101,7 +103,12 @@ def pre_spawn_hook(spawner):
                     mount_txt += f'\n - {v}'
                 logger.info(mount_txt)
 
-        spawner.working_dir = f'/workspace/{spawner.user.name}'
+            try:
+                # to enable, define do_pre_spawn_extra method in jupyterhub_config.d/pre_spawn_extra.py
+                do_pre_spawn_extra(spawner, logger)
+            except NameError as e:
+                if e.name != 'do_pre_spawn_extra':
+                    raise e
 
         logger.info('Successfully updated spawner configuration')
     else:
